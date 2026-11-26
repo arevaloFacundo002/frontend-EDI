@@ -1,6 +1,6 @@
 # Gestor de tareas — Taller de debugging y testing (Expo SDK 57)
 
-Proyecto **independiente** de React Native + Expo Router + TypeScript para 3.º año. Contiene defectos **intencionales** que permiten enseñar diagnóstico, debugging, pruebas y documentación. No necesita backend: el servicio de tareas es simulado.
+Proyecto **independiente** de React Native + Expo Router + TypeScript para 3.º año. Contiene defectos **intencionales** que permiten enseñar diagnóstico, debugging, pruebas y documentación. **Versión integrada**: consume la API REST real definida en `.env` (`EXPO_PUBLIC_API_URL`). Ver `GUIA` del profesor y `INFORME_INCIDENTES.md`.
 
 ## Requisitos
 - Node.js **22.13 o superior** (mínimo para SDK 57; usar una versión LTS compatible).
@@ -24,19 +24,19 @@ npm test
 El proyecto contiene pruebas que **deben fallar antes de corregir** algunos errores. Se diseñaron para mostrar cómo un test evidencia un fallo.
 
 ## Qué puede hacer la app
-- Listar tareas con un servicio mock de 700 ms.
+- Listar tareas desde el backend (GET /tasks).
 - Buscar tareas y filtrarlas por estado.
 - Agregar y eliminar tareas.
 - Cambiar el estado completada/pendiente.
 - Expandir tarjetas para ver el detalle.
-- Simular una caída de servicio (HTTP 503 ficticio).
+- Manejar errores de red/HTTP con aviso y reintento.
 - Abrir una pantalla con la consigna.
 
 ## Estructura
 ```text
 app/                      # Rutas de Expo Router (_layout, inicio, guía)
 src/components/           # TaskCard, StatusTabs
-src/services/             # Servicio mock, sin llamadas reales
+src/services/             # tasksService: peticiones HTTP reales
 src/types/                # Tipos TypeScript
 src/utils/                # Filtrado y validaciones
 __tests__/                # Pruebas unitarias y de componentes

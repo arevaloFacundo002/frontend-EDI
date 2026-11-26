@@ -1,78 +1,91 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '../types/task';
+import { colors, radius } from '../theme';
 
 type TaskCardProps = {
   task: Task;
+  busy?: boolean; // true mientras hay una operación en curso sobre esta tarea
   onToggle: () => void;
   onDelete: () => void;
 };
 
-export function TaskCard({ task, onToggle, onDelete }: TaskCardProps) {
+export function TaskCard({ task, busy = false, onToggle, onDelete }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const created = new Date(task.createdAt).toLocaleString();
 
   return (
-    <View style={styles.card}>
-      <View style={styles.topLine}>
-        <Pressable
-          testID={`toggle-${task.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={`Cambiar estado de ${task.title}`}
-          style={[styles.check, task.completed && styles.checked]}
-          onPress={onToggle}
-        >
-          <Text style={styles.checkText}>{task.completed ? '✓' : ''}</Text>
-        </Pressable>
-        <View style={styles.content}>
-          <Text style={[styles.title, task.completed && styles.completed]}>{task.title}</Text>
-          <View style={styles.row}>
-            <Text style={[styles.priority, task.priority === 'alta' && styles.high]}>
-              {task.priority.toUpperCase()}
+    <View style={[styles.card, busy && styles.busy]}>
+      <View style={[styles.stripe, task.completed && styles.stripeDone]} />
+      <View style={styles.body}>
+        <View style={styles.topLine}>
+          <Pressable
+            testID={`toggle-${task.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Cambiar estado de ${task.title}`}
+            disabled={busy}
+            style={[styles.check, task.completed && styles.checked]}
+            onPress={onToggle}
+          >
+            <Text style={styles.checkText}>{task.completed ? '✓' : ''}</Text>
+          </Pressable>
+          <View style={styles.content}>
+            <Text style={[styles.title, task.completed && styles.completed]}>{task.title}</Text>
+            <Text style={[styles.state, task.completed && styles.stateDone]}>
+              {busy ? 'Guardando…' : task.completed ? 'Completada' : 'Pendiente'}
             </Text>
-            <Text style={styles.dividerText}>·</Text>
-            <Text style={styles.state}>{task.completed ? 'Completada' : 'Pendiente'}</Text>
           </View>
-        </View>
-        <Pressable
-          testID={`expand-${task.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={`Ver detalle de ${task.title}`}
-          onPress={() => setExpanded((current) => !current)}
-          style={styles.expandButton}
-        >
-          <Text style={styles.expandText}>{expanded ? '−' : '+'}</Text>
-        </Pressable>
-      </View>
-      {expanded ? (
-        <View style={styles.details} testID={`details-${task.id}`}>
-          <Text style={styles.description}>{task.description}</Text>
-          <Pressable accessibilityRole="button" onPress={onDelete} style={styles.deleteButton}>
-            <Text style={styles.deleteText}>Eliminar tarea</Text>
+          <Pressable
+            testID={`expand-${task.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Ver detalle de ${task.title}`}
+            onPress={() => setExpanded((current) => !current)}
+            style={styles.expandButton}
+          >
+            <Text style={styles.expandText}>{expanded ? '−' : '+'}</Text>
           </Pressable>
         </View>
-      ) : null}
+        {expanded ? (
+          <View style={styles.details} testID={`details-${task.id}`}>
+            <Text style={styles.description}>
+              {task.description ? task.description : 'Sin descripción.'}
+            </Text>
+            <Text style={styles.date}>Creada: {created}</Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={onDelete}
+              style={styles.deleteButton}
+            >
+              <Text style={styles.deleteText}>Eliminar tarea</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 17, padding: 16, marginBottom: 11, borderWidth: 1, borderColor: '#E7EBF3' },
+  card: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, marginBottom: 10, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  busy: { opacity: 0.6 },
+  stripe: { width: 5, backgroundColor: colors.primary },
+  stripeDone: { backgroundColor: colors.done },
+  body: { flex: 1, padding: 14 },
   topLine: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  check: { height: 25, width: 25, borderRadius: 8, borderWidth: 2, borderColor: '#A9B2C6', justifyContent: 'center', alignItems: 'center' },
-  checked: { backgroundColor: '#147D73', borderColor: '#147D73' },
-  checkText: { color: '#FFFFFF', fontWeight: '900', fontSize: 16 },
+  check: { height: 26, width: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.faint, justifyContent: 'center', alignItems: 'center' },
+  checked: { backgroundColor: colors.done, borderColor: colors.done },
+  checkText: { color: '#FFFFFF', fontWeight: '900', fontSize: 14 },
   content: { flex: 1 },
-  title: { color: '#192846', fontSize: 15, fontWeight: '800', lineHeight: 21 },
-  completed: { color: '#97A1B3', textDecorationLine: 'line-through' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 6 },
-  priority: { fontSize: 10, letterSpacing: 0.5, color: '#56738F', fontWeight: '800' },
-  high: { color: '#C95348' },
-  dividerText: { color: '#B0BAC9', fontSize: 11 },
-  state: { color: '#63728C', fontSize: 11 },
-  expandButton: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#ECF2F7', justifyContent: 'center', alignItems: 'center' },
-  expandText: { color: '#294665', fontWeight: '800', fontSize: 19 },
-  details: { marginTop: 13, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#E9EEF4' },
-  description: { fontSize: 13, color: '#53627E', lineHeight: 20 },
-  deleteButton: { alignSelf: 'flex-start', marginTop: 13, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#FFF0F0', borderRadius: 9 },
-  deleteText: { color: '#B63D4E', fontSize: 12, fontWeight: '800' },
+  title: { color: colors.ink, fontSize: 16, fontWeight: '700', lineHeight: 22 },
+  completed: { color: colors.faint, textDecorationLine: 'line-through' },
+  state: { color: colors.primary, fontSize: 12, marginTop: 3, fontWeight: '600' },
+  stateDone: { color: colors.done },
+  expandButton: { width: 32, height: 32, borderRadius: radius.sm, backgroundColor: colors.primarySoft, justifyContent: 'center', alignItems: 'center' },
+  expandText: { color: colors.primary, fontWeight: '800', fontSize: 20 },
+  details: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
+  description: { fontSize: 14, color: colors.muted, lineHeight: 21 },
+  date: { fontSize: 12, color: colors.faint, marginTop: 8 },
+  deleteButton: { alignSelf: 'flex-start', marginTop: 12, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: colors.dangerSoft, borderRadius: radius.sm },
+  deleteText: { color: colors.danger, fontSize: 13, fontWeight: '700' },
 });

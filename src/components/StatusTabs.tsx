@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TaskStatus } from '../types/task';
+import { colors, radius } from '../theme';
 
 const options: { key: TaskStatus; label: string }[] = [
   { key: 'todas', label: 'Todas' },
@@ -12,25 +13,28 @@ type Props = { current: TaskStatus; onChange: (status: TaskStatus) => void };
 export function StatusTabs({ current, onChange }: Props) {
   return (
     <View style={styles.container}>
-      {options.map((item) => (
-        <Pressable
-          key={item.key}
-          accessibilityRole="button"
-          accessibilityState={{ selected: current === item.key }}
-          onPress={() => onChange(item.key)}
-          style={[styles.button, current === item.key && styles.active]}
-        >
-          <Text style={[styles.text, current === item.key && styles.textActive]}>{item.label}</Text>
-        </Pressable>
-      ))}
+      {options.map((item) => {
+        const active = current === item.key;
+        return (
+          <Pressable
+            key={item.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(item.key)}
+            style={[styles.button, active && styles.active]}
+          >
+            <Text style={[styles.text, active && styles.textActive]}>{item.label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', backgroundColor: '#E7ECF5', padding: 4, borderRadius: 14, gap: 3, marginBottom: 13 },
-  button: { flex: 1, borderRadius: 11, paddingVertical: 10, justifyContent: 'center', alignItems: 'center' },
-  active: { backgroundColor: '#FFFFFF' },
-  text: { color: '#67748B', fontWeight: '700', fontSize: 11 },
-  textActive: { color: '#213B63' },
+  container: { flexDirection: 'row', backgroundColor: colors.primarySoft, padding: 4, borderRadius: radius.md, gap: 4, marginBottom: 14 },
+  button: { flex: 1, borderRadius: radius.sm, paddingVertical: 10, alignItems: 'center' },
+  active: { backgroundColor: colors.primary },
+  text: { color: colors.primary, fontWeight: '600', fontSize: 13 },
+  textActive: { color: '#FFFFFF', fontWeight: '800' },
 });

@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView, Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, radius } from '../src/theme';
 
-const missions = [
-  'Reproducir los errores antes de cambiar el código.',
-  'Examinar las variables con DevTools, consola o breakpoints.',
-  'Corregir al menos cuatro incidencias con cambios mínimos.',
-  'Ejecutar pruebas automatizadas y explicar sus resultados.',
-  'Documentar causa raíz, corrección y prueba de regresión.',
-  'Crear un commit con los cambios y defender las decisiones.',
+// Recorrido real de los datos (es una secuencia, por eso va numerado).
+const flow = [
+  'Escribís en la pantalla y tocás Agregar.',
+  'app/index.tsx valida y llama a tasksService.',
+  'taskService.ts envía la petición HTTP (fetch) al backend.',
+  'El backend responde JSON; el servicio lo devuelve tipado.',
+  'La pantalla lo guarda en el estado de React y dibuja las tarjetas.',
 ];
 
 export default function GuiaScreen() {
@@ -16,43 +17,40 @@ export default function GuiaScreen() {
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}>
-          <Text style={styles.backText}>← Volver al gestor</Text>
+          <Text style={styles.backText}>← Volver</Text>
         </Pressable>
-        <Text style={styles.eyebrow}>GUÍA DE TRABAJO</Text>
-        <Text style={styles.title}>Investigar antes de corregir</Text>
+        <Text style={styles.title}>Cómo viaja un dato</Text>
         <Text style={styles.intro}>
-          No se trata de encontrar el código correcto en Internet, sino de demostrar
-          cómo se detecta una falla, cómo se explica y cómo se evita que reaparezca.
+          La app no guarda tareas localmente: todo vive en el backend. Las tareas son compartidas y
+          no hace falta iniciar sesión.
         </Text>
-        <View style={styles.callout}>
-          <Text style={styles.calloutTitle}>Misión de la clase</Text>
-          <Text style={styles.calloutText}>Corregir al menos 4 fallos y entregar un informe técnico verificable.</Text>
-        </View>
-        {missions.map((mission, index) => (
-          <View key={mission} style={styles.mission}>
-            <Text style={styles.number}>{String(index + 1).padStart(2, '0')}</Text>
-            <Text style={styles.missionText}>{mission}</Text>
+        {flow.map((step, index) => (
+          <View key={step} style={styles.step}>
+            <Text style={styles.number}>{index + 1}</Text>
+            <Text style={styles.stepText}>{step}</Text>
           </View>
         ))}
-        <Text style={styles.note}>Usá la plantilla INFORME_INCIDENTES.md del proyecto para registrar las evidencias.</Text>
+        <View style={styles.callout}>
+          <Text style={styles.calloutText}>
+            Buscar y filtrar se hace en el servidor, con una espera de 275 ms (debounce) para no
+            enviar una petición por cada tecla.
+          </Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F5F7FB' },
+  screen: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 22, paddingBottom: 35, paddingTop: 14 },
-  back: { paddingVertical: 10, marginBottom: 20 },
-  backText: { color: '#137B70', fontWeight: '800' },
-  eyebrow: { fontSize: 10, letterSpacing: 1.6, color: '#178B7B', fontWeight: '900' },
-  title: { fontSize: 29, color: '#1B2D4A', fontWeight: '900', marginTop: 10, lineHeight: 35 },
-  intro: { fontSize: 14, color: '#69788F', lineHeight: 23, marginTop: 13, marginBottom: 22 },
-  callout: { backgroundColor: '#1A2E4C', borderRadius: 16, padding: 18, marginBottom: 20 },
-  calloutTitle: { fontSize: 15, fontWeight: '900', color: '#FFFFFF' },
-  calloutText: { marginTop: 7, color: '#DCE6F4', lineHeight: 20 },
-  mission: { flexDirection: 'row', backgroundColor: '#FFFFFF', padding: 16, borderRadius: 13, gap: 14, marginBottom: 9 },
-  number: { color: '#168A7A', fontWeight: '900' },
-  missionText: { flex: 1, color: '#314864', lineHeight: 20, fontSize: 13 },
-  note: { marginTop: 22, color: '#60718A', fontStyle: 'italic', lineHeight: 19 },
+  back: { paddingVertical: 10, marginBottom: 14 },
+  backText: { color: colors.primary, fontWeight: '800', fontSize: 15 },
+  title: { fontSize: 32, color: colors.ink, fontWeight: '800', lineHeight: 38 },
+  intro: { fontSize: 15, color: colors.muted, lineHeight: 23, marginTop: 12, marginBottom: 22 },
+  step: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, padding: 16, borderRadius: radius.md, gap: 14, marginBottom: 9, borderWidth: 1, borderColor: colors.line },
+  number: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.primary, color: '#FFFFFF', textAlign: 'center', lineHeight: 28, fontWeight: '800' },
+  stepText: { flex: 1, color: colors.ink, lineHeight: 21, fontSize: 14 },
+  callout: { backgroundColor: colors.ink, borderRadius: radius.md, padding: 18, marginTop: 14 },
+  calloutText: { color: '#E6E3F7', lineHeight: 22, fontSize: 14 },
 });
